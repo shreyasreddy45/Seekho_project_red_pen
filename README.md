@@ -59,15 +59,17 @@ cp .env.example .env                                   # then put your key in .e
 uvicorn backend.main:app --reload
 ```
 Open http://localhost:8000. Run the tests (no API key needed): `pytest`.
-The default model is `gemini-3.8-flash`; after temporary server errors, requests
-automatically fall back to `gemini-3.5-flash-lite`. To use another primary model,
-set `GEMINI_MODEL` in `.env` to a text-generating model available to your API key
-in Google AI Studio.
+The default model is `gemini-3.8-flash`. Temporary server errors (HTTP 500/503)
+are retried up to three times with increasing delays; if they persist, the request
+falls back to `gemini-3.5-flash-lite`. A request timeout is retried once before
+trying the fallback model. To choose another primary model, set `GEMINI_MODEL`
+in `.env` to a text-generating model available to your API key in Google AI Studio.
 
 ## Testing
-`tests/test_flow.py` (23 tests) replaces the LLM with a deterministic fake and checks: SymPy finds the first
+`tests/test_flow.py` replaces the LLM with a deterministic fake and checks: SymPy finds the first
 broken line on two different problems, unclear handwriting is never accused, hostile input is rejected,
-rung movement, answer-leak protection, and both student journeys (quick and confused) through the same engine.
+rung movement, answer-leak protection, model retries/fallback, and both student journeys
+(quick and confused) through the same engine.
 The vision step and the real model wording must be tested by hand with real photos (see `docs/DEMO_SCRIPT.md`).
 
 ## Limitations (honest list)
